@@ -1,0 +1,10 @@
+# Infrastruktur dan model saja; inti metode ditulis sendiri di ragexp/
+numpy
+pymupdf
+transformers
+torch
+openai
+qdrant-client
+# hanya untuk tes pembanding
+scipy
+pytest
