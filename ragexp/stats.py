@@ -83,3 +83,12 @@ def holm(pvalues, alpha=0.05):
             still_rejecting = False
         result[name] = {"p": p, "limit": limit, "reject_H0": reject}
     return result
+
+
+def cohen_kappa(a, b):
+    """Cohen's kappa (Persamaan 4.5) untuk dua annotator; a, b = label relevansi 0/1 per pasangan query-chunk."""
+    a, b = np.asarray(a), np.asarray(b)
+    po = float(np.mean(a == b))
+    pe = sum(float(np.mean(a == c)) * float(np.mean(b == c)) for c in np.union1d(a, b))
+    kappa = (po - pe) / (1 - pe) if pe < 1 else 1.0
+    return {"po": po, "pe": pe, "kappa": kappa}

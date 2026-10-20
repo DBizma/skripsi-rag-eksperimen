@@ -7,7 +7,7 @@ from ragexp.bm25 import BM25
 from ragexp.dense import cosine, mean_pooling
 from ragexp.metrics import evaluate_query, mean, reciprocal_rank
 from ragexp.rrf import rrf
-from ragexp.stats import friedman, holm, wilcoxon
+from ragexp.stats import cohen_kappa, friedman, holm, wilcoxon
 
 QUERY = ("Bagaimana prosedur pengesahan buku tabungan apabila penerima manfaat lansia "
          "PKH Plus tidak mampu membubuhkan tanda tangan?")
@@ -99,3 +99,12 @@ def test_korpus_juknis():
     assert len(chunks) == 92
     assert sum(c["chunk_id"].startswith("PKH_") for c in chunks) == 47
     assert any("cap jari" in c["teks"] for c in chunks if c["chunk_id"] == "PKH_p11_c2")
+
+
+def test_cohen_kappa_bab_4_5_3():
+    # 40 pasangan: sama-sama relevan 8, sama-sama tidak 28, berbeda 2 + 2
+    a = [1] * 8 + [0] * 28 + [1] * 2 + [0] * 2
+    b = [1] * 8 + [0] * 28 + [0] * 2 + [1] * 2
+    r = cohen_kappa(a, b)
+    assert r["po"] == pytest.approx(0.9) and r["pe"] == pytest.approx(0.625)
+    assert r["kappa"] == pytest.approx(0.7333, abs=1e-4)
