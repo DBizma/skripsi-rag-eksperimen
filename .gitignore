@@ -4,3 +4,4 @@ __pycache__/
 .venv/
 .env
 hasil/qdrant/
+hasil_*/
