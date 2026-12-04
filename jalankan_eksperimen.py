@@ -12,7 +12,8 @@ Potongan di 10 teratas yang tidak ada di kandidat pooling dilaporkan (perlu anot
 
     python jalankan_eksperimen.py                    # butuh OPENAI_API_KEY dan model IndoBERT
     python jalankan_eksperimen.py --vektor-tersimpan # pakai vektor A yang sudah disimpan (tanpa API)
-Keluaran di folder hasil/.
+    python jalankan_eksperimen.py --folder-hasil hasil_laptop   # ukur ulang waktu tanpa menimpa hasil/
+Keluaran di folder hasil/ (atau folder --folder-hasil). Vektor A yang dibekukan selalu dibaca dari hasil/.
 """
 import argparse
 import csv
@@ -37,7 +38,7 @@ from ragexp.rrf import rrf
 from ragexp.stats import friedman, holm, wilcoxon
 
 ROOT = Path(__file__).resolve().parent
-DATA, OUT = ROOT / "data", ROOT / "hasil"
+DATA, BEKU = ROOT / "data", ROOT / "hasil"
 SHA256 = {
     "korpus_128.jsonl": "ff3657d0f6b5a1bb5ddb9e94a9aced9adbb75fe0963f43b3a5cce67bf8afd303",
     "queries.jsonl": "cf8d80abe3e277519f3d512e73d3dcd8382d938cbf2704d374625059a75e6eb2",
@@ -105,7 +106,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--vektor-tersimpan", action="store_true",
                     help="muat vektor skenario A dari hasil/ (tanpa memanggil API OpenAI)")
+    ap.add_argument("--folder-hasil", default="hasil", help="folder keluaran (default hasil/)")
     args = ap.parse_args()
+    OUT = ROOT / args.folder_hasil
     OUT.mkdir(exist_ok=True)
     mulai = datetime.datetime.now().astimezone()
 
@@ -135,8 +138,8 @@ def main():
     mat_b = emb_b.encode(teks)
     waktu["embedding_korpus_B"] = time.perf_counter() - t0
 
-    fa = OUT / "vektor_A_korpus.npy"
-    fq = OUT / "vektor_A_query.npy"
+    fa = (BEKU if args.vektor_tersimpan else OUT) / "vektor_A_korpus.npy"
+    fq = (BEKU if args.vektor_tersimpan else OUT) / "vektor_A_query.npy"
     if args.vektor_tersimpan:
         mat_a, qvec_a = np.load(fa), np.load(fq)
         waktu["embedding_korpus_A"] = None
