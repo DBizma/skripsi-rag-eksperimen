@@ -37,5 +37,21 @@ Bab 4; library hanya untuk ekstraksi PDF, memuat model, API OpenAI, Qdrant, dan 
     python coba_query.py "Apa yang terjadi dengan bantuan jika penerima PKH Plus meninggal dunia?"
     python coba_query.py "..." --openai   # skenario A, butuh OPENAI_API_KEY
 
-## Belum dibuat
-- Indexing Qdrant, runner 20 query + ground truth (menunggu query dan ground truth disusun)
+## Eksperimen utama (20 query x 3 skenario)
+- `data/queries.jsonl`: 20 query final (10 PKH Plus, 10 ASPD, 5 kategori).
+- `data/ground_truth.jsonl`: ground truth final, 41 potongan relevan (dua annotator + adjudikasi).
+- `data/kandidat_pool.json`: kandidat hasil pooling yang dinilai annotator.
+- `ragexp/qdrant_index.py`: koleksi embedding_A dan embedding_B pada Qdrant (mode lokal, jarak cosine).
+- `jalankan_eksperimen.py`: memeriksa SHA-256 data, membangun indeks, menjalankan 20 query pada
+  skenario A, B, C (serta BM25 saja sebagai pembanding), mencocokkan Qdrant dengan brute force,
+  menghitung metrik (K = 1, 3, 5, 10; MRR kedalaman 10), uji Friedman, Wilcoxon, Holm-Bonferroni,
+  dan membandingkannya dengan SciPy.
+
+      python jalankan_eksperimen.py                    # memanggil API OpenAI (OPENAI_API_KEY)
+      python jalankan_eksperimen.py --vektor-tersimpan # pakai vektor A yang dibekukan, tanpa API
+
+Keluaran di `hasil/`: `hasil_eksperimen.json` (semua angka), `skor_per_query.csv`,
+`peringkat_top10.jsonl`, dan vektor A yang dibekukan (`vektor_A_korpus.npy`, `vektor_A_query.npy`,
+dibuat 4 Des 2026). API OpenAI tidak sepenuhnya deterministik, jadi hasil resmi memakai vektor A
+yang dibekukan; `hasil_jalan_ulang_api.json` adalah pemanggilan API kedua untuk melihat seberapa
+besar hasil bergeser.
