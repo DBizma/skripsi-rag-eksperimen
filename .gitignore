@@ -3,3 +3,7 @@ __pycache__/
 .pytest_cache/
 .venv/
 .env
+hasil/qdrant/
+hasil_*/
+!hasil_laptop/
+hasil_laptop/qdrant/
