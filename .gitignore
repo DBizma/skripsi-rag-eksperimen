@@ -5,3 +5,5 @@ __pycache__/
 .env
 hasil/qdrant/
 hasil_*/
+!hasil_laptop/
+hasil_laptop/qdrant/
